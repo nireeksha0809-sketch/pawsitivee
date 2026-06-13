@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pawsitivee - Your Magical Productivity Space</title>
+  <meta name="description" content="A beautiful, calming personal productivity planner featuring a Pomodoro timer, calendar timetable, and encouraging mascot.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Animated Canvas -->
+  <canvas id="bg-canvas-layer"></canvas>
+  
+  <!-- Overlay Canvas for Confetti particle burst -->
+  <canvas id="confetti-layer"></canvas>
+
+  <!-- Main Grid Layout -->
+  <div class="app-container">
+
+    <!-- Header / Navigation Bar -->
+    <header class="navbar">
+      <div class="logo-area">
+        <span class="logo-icon">🌸</span>
+        <div class="logo-text">
+          <h1>Pawsitivee</h1>
+        </div>
+      </div>
+
+      <!-- Main Navigation Menu -->
+      <nav class="nav-menu">
+        <button class="nav-tab active" id="tab-focus-btn">
+          ✨ Focus Space
+        </button>
+        <button class="nav-tab" id="tab-motivation-btn">
+          🎀 Motivation Corner
+        </button>
+        <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Light/Dark Theme">
+          🌙
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content Wrapper -->
+    <main class="main-content">
+
+      <!-- ================= PAGE 1: FOCUS SPACE (MAIN SCROLLING FOLD) ================= -->
+      <div id="page-focus" class="page-view active">
+        
+        <!-- Hero Welcoming Fold -->
+        <section class="hero-fold">
+          <h2 class="welcome-msg">You are capable of amazing things ✨</h2>
+          <p class="welcome-subtitle">One small step today creates a brighter tomorrow.</p>
+          
+          <!-- Daily Quote Widget -->
+          <div class="glass-card hero-quote-card">
+            <p id="quote-text" class="quote-content">"The secret of getting ahead is getting started."</p>
+            <p id="quote-author" class="quote-author">— Mark Twain</p>
+            <button id="refresh-quote-btn" class="btn-sparkle">✨ Draw a New Spark</button>
+          </div>
+        </section>
+
+        <!-- Big Timer section -->
+        <section class="timer-section">
+          <div class="glass-card timer-container-card">
+            <div class="circular-timer-wrapper">
+              <!-- Circular Progress Ring -->
+              <svg class="progress-ring" width="320" height="320">
+                <circle class="progress-ring-bg" stroke-width="6" fill="transparent" r="150" cx="160" cy="160"/>
+                <circle id="progress-ring-bar" class="progress-ring-bar" stroke-width="6" fill="transparent" r="150" cx="160" cy="160"/>
+              </svg>
+              <!-- Numbers overlay -->
+              <div class="timer-digits-overlay">
+                <div class="timer-time" id="timer-clock">25:00</div>
+                <div class="timer-label" id="timer-state-lbl">Focus Period</div>
+              </div>
+            </div>
+
+            <!-- Timer Modes -->
+            <div class="timer-modes">
+              <button class="mode-btn active" data-time="1500" data-mode="focus">Pomodoro</button>
+              <button class="mode-btn" data-time="300" data-mode="short-break">Short Rest</button>
+              <button class="mode-btn" data-time="900" data-mode="long-break">Deep Rest</button>
+            </div>
+
+            <!-- Timer Action Buttons -->
+            <div class="timer-actions">
+              <button id="timer-start-btn" class="btn-primary">▶ Start Session</button>
+              <button id="timer-reset-btn" class="btn-outline">Reset</button>
+            </div>
+
+            <!-- Custom duration option -->
+            <button id="toggle-custom-timer" class="custom-timer-trigger">Or set a custom interval...</button>
+            <div id="custom-timer-inputs" class="custom-timer-inputs-wrapper hidden">
+              <input type="number" id="custom-hours" min="0" max="23" value="0" placeholder="HH">
+              <span>h</span>
+              <input type="number" id="custom-minutes" min="0" max="59" value="25" placeholder="MM">
+              <span>m</span>
+              <input type="number" id="custom-seconds" min="0" max="59" value="0" placeholder="SS">
+              <span>s</span>
+              <button id="apply-custom-timer" class="btn-sparkle" style="margin: 0; padding: 4px 8px;">Apply</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Divider Line -->
+        <hr style="border: 0; height: 1px; background: var(--glass-border); margin: 10px 0;">
+
+        <!-- Scroll-Down Productivity Fold -->
+        <section class="scroll-section-layout">
+          
+          <!-- TO-DO LIST COLUMN -->
+          <div class="glass-card todo-widget">
+            <h3 class="card-title"><span class="emoji">📋</span> My Quests & Tasks</h3>
+            
+            <!-- Completion Progress -->
+            <div class="todo-progress-container">
+              <div class="progress-text">
+                <span>Completed Tasks</span>
+                <span id="todo-progress-percent">0%</span>
+              </div>
+              <div class="progress-bar-outer">
+                <div id="todo-progress-bar" class="progress-bar-inner"></div>
+              </div>
+            </div>
+
+            <!-- Add Task Form -->
+            <form id="todo-add-form" class="todo-form">
+              <input type="text" id="todo-input" class="todo-input-field" placeholder="Create a new task..." required maxlength="60">
+              <select id="todo-priority" class="todo-select">
+                <option value="Low">Low Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="High">High Priority</option>
+              </select>
+              <button type="submit" class="btn-primary" style="padding: 10px 24px;">Add Task</button>
+            </form>
+
+            <!-- Tasks Container -->
+            <div id="todo-list" class="todo-list-items">
+              <!-- Populated dynamically via javascript -->
+              <div class="todo-placeholder-box">
+                No active tasks. Write a task above to begin your journey! ✨
+              </div>
+            </div>
+          </div>
+
+          <!-- STUDY PLANNER / TIMETABLE COLUMN -->
+          <div class="glass-card planner-widget">
+            <h3 class="card-title"><span class="emoji">📅</span> Exam Timetables & Plans</h3>
+            
+            <!-- Month navigation and view toggles -->
+            <div class="planner-controls-bar">
+              <div class="planner-nav">
+                <button id="planner-prev-month" class="planner-nav-btn">◀</button>
+                <h4 id="planner-month-year" class="planner-month-title">June 2026</h4>
+                <button id="planner-next-month" class="planner-nav-btn">▶</button>
+              </div>
+              
+              <div class="planner-view-toggles">
+                <button id="btn-view-month" class="planner-view-btn active">Month</button>
+                <button id="btn-view-week" class="planner-view-btn">Week</button>
+              </div>
+            </div>
+
+            <!-- Calendar wrapper -->
+            <div class="calendar-wrapper">
+              <div class="calendar-days-header">
+                <div>Su</div>
+                <div>Mo</div>
+                <div>Tu</div>
+                <div>We</div>
+                <div>Th</div>
+                <div>Fr</div>
+                <div>Sa</div>
+              </div>
+              <div id="calendar-grid" class="calendar-grid">
+                <!-- Days grid populated dynamically -->
+              </div>
+              <div id="week-grid" class="week-grid-layout" style="display: none;">
+                <!-- Week rows populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Add Study Plan Form -->
+            <div class="plan-form-card">
+              <h4 id="plan-form-title">Plan Event for Today</h4>
+              <form id="planner-add-form" class="planner-form">
+                <div class="full-width">
+                  <input type="text" id="plan-title" class="todo-input-field" style="width: 100%;" placeholder="e.g. History Exam Study, Calculus Review" required maxlength="50">
+                </div>
+                <div>
+                  <input type="time" id="plan-time" class="todo-input-field" style="width: 100%;" required>
+                </div>
+                <div>
+                  <select id="plan-subject" class="todo-select" style="width: 100%;">
+                    <option value="math">Mathematics (Soft Gold)</option>
+                    <option value="science">Sciences (Soft Mint)</option>
+                    <option value="english">Languages / Arts (Peach)</option>
+                    <option value="history">History / Social (Soft Coral)</option>
+                    <option value="art">Electives / Hobbies (Lime)</option>
+                    <option value="exams">🔴 Exam Timetable Slot</option>
+                  </select>
+                </div>
+                <div class="full-width" style="text-align: right; margin-top: 6px;">
+                  <button type="submit" class="btn-primary" style="padding: 8px 20px; font-size: 0.95rem;">Schedule Event</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Upcoming Agenda list -->
+            <div class="upcoming-agenda-card">
+              <h4 style="font-size: 1rem; margin-bottom: 10px; font-weight: 500;">Upcoming Events</h4>
+              <div id="agenda-list" class="agenda-items-list">
+                <!-- Agenda items list populated dynamically -->
+                <div class="todo-placeholder-box">No events scheduled. Choose a date above to book your studies!</div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- ================= PAGE 2: MOTIVATION CORNER (OVERLAY DRAWER) ================= -->
+      <div id="page-motivation-overlay" class="motivation-overlay-page">
+        <!-- Close button -->
+        <button id="motivation-close" class="motivation-close-btn" title="Back to Focus Space">✕</button>
+
+        <div class="motivation-container-scroll">
+          <h2 style="font-size: 2.2rem; text-align: center; font-style: italic; color: var(--text-main);">My Motivation Corner - Pawsitivee ✨</h2>
+          <p style="text-align: center; color: var(--text-muted); margin-top: -20px; font-size: 1.05rem;">A magical corner to nurture your focus and confidence.</p>
+
+          <!-- Top row widgets -->
+          <div class="motivation-grid">
+            
+            <!-- Affirmation card -->
+            <div class="glass-card affirmation-card">
+              <h3 class="card-title" style="justify-content: center; border:none; margin-bottom: 5px;"><span class="emoji">💫</span> Daily Affirmation</h3>
+              <p id="affirmation-text" class="affirmation-text">"You are doing your best, and that is more than enough."</p>
+              <button id="refresh-affirmation" class="btn-sparkle">✨ Sprinkle New Hope</button>
+            </div>
+
+            <!-- Streak card -->
+            <div class="glass-card streak-card">
+              <div class="streak-visual">
+                <span class="streak-flame">🔥</span>
+              </div>
+              <div class="streak-numbers">
+                <span class="streak-count" id="streak-counter-val">0</span>
+                <span class="streak-lbl">Consecutive Days</span>
+                <p class="streak-desc" id="streak-desc-msg">Log your studies daily to nourish your productivity garden!</p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Cute Mascot Companion -->
+          <div class="glass-card mascot-companion-card">
+            <h3 class="card-title" style="border:none; margin-bottom: 10px;"><span class="emoji">🐇</span> Pawsitivee Guardian</h3>
+            <div class="mascot-workspace">
+              <!-- Speech Bubble -->
+              <div class="mascot-speech-bubble">
+                <p id="mascot-speech-text" class="mascot-text">Hello! I am your sanctuary companion. Click me, or let's work together to unlock achievements!</p>
+              </div>
+              
+              <!-- Mascot Avatar (Interactive SVG) -->
+              <div class="mascot-avatar-area" id="mascot-avatar">
+                <!-- SVG Bunny Mascot -->
+                <svg class="mascot-svg" viewBox="0 0 100 100">
+                  <defs>
+                    <linearGradient id="bunnyGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fff" />
+                      <stop offset="100%" stop-color="#f5eefc" />
+                    </linearGradient>
+                    <linearGradient id="earGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fdf0f2" />
+                      <stop offset="100%" stop-color="#f2cee2" />
+                    </linearGradient>
+                  </defs>
+                  
+                  <!-- Left Ear -->
+                  <g class="bunny-ear-left">
+                    <path d="M 32 35 C 20 10, 38 10, 42 35 Z" fill="url(#bunnyGrad)" stroke="var(--glass-border)" stroke-width="1"/>
+                    <path d="M 34 33 C 25 15, 36 15, 39 33 Z" fill="url(#earGrad)"/>
+                  </g>
+                  
+                  <!-- Right Ear -->
+                  <g class="bunny-ear-right">
+                    <path d="M 68 35 C 80 10, 62 10, 58 35 Z" fill="url(#bunnyGrad)" stroke="var(--glass-border)" stroke-width="1"/>
+                    <path d="M 66 33 C 75 15, 64 15, 61 33 Z" fill="url(#earGrad)"/>
+                  </g>
+
+                  <!-- Body -->
+                  <circle cx="50" cy="75" r="22" fill="url(#bunnyGrad)" stroke="var(--glass-border)" stroke-width="1"/>
+                  <!-- Body front fur / heart pattern -->
+                  <path d="M 50 64 C 47 62, 45 65, 50 70 C 55 65, 53 62, 50 64 Z" fill="var(--color-pink-dark)" opacity="0.3"/>
+
+                  <!-- Head -->
+                  <circle cx="50" cy="46" r="18" fill="url(#bunnyGrad)" stroke="var(--glass-border)" stroke-width="1"/>
+
+                  <!-- Eyes (Closed/Happy curve or blinking dots) -->
+                  <!-- Left Eye -->
+                  <path id="bunny-eye-l" d="M 41 45 Q 44 48, 47 45" fill="none" stroke="var(--text-main)" stroke-width="1.8" stroke-linecap="round"/>
+                  <!-- Right Eye -->
+                  <path id="bunny-eye-r" d="M 53 45 Q 56 48, 59 45" fill="none" stroke="var(--text-main)" stroke-width="1.8" stroke-linecap="round"/>
+
+                  <!-- Cheeks -->
+                  <ellipse cx="37" cy="49" rx="3.5" ry="2" fill="#ffb3c6" opacity="0.8"/>
+                  <ellipse cx="63" cy="49" rx="3.5" ry="2" fill="#ffb3c6" opacity="0.8"/>
+
+                  <!-- Nose/Mouth -->
+                  <path d="M 49 47 L 51 47 L 50 49 Z" fill="var(--color-pink-dark)"/>
+                  <path d="M 48 50 Q 50 52, 52 50" fill="none" stroke="var(--text-main)" stroke-width="1" stroke-linecap="round"/>
+
+                  <!-- Left Paw -->
+                  <circle cx="38" cy="72" r="4.5" fill="url(#bunnyGrad)" stroke="var(--glass-border)" stroke-width="0.8"/>
+                  <!-- Right Paw -->
+                  <circle cx="62" cy="72" r="4.5" fill="url(#bunnyGrad)" stroke="var(--glass-border)" stroke-width="0.8"/>
+                </svg>
+              </div>
+              
+              <!-- Mascot Action Buttons -->
+              <div class="mascot-actions">
+                <button id="mascot-talk-btn" class="mascot-btn">🌟 Ask for Advice</button>
+                <button id="mascot-joke-btn" class="mascot-btn">🌸 Give Me Cheer</button>
+                <button id="mascot-breathe-btn" class="mascot-btn">🌿 Take a Breath Together</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Achievements Section -->
+          <div class="glass-card badges-showcase-card">
+            <h3 class="card-title"><span class="emoji">👑</span> My Achievements & Badges</h3>
+            <div class="badges-grid" id="badges-grid-container">
+              
+              <!-- Badge 1 -->
+              <div class="badge-item" id="badge-first-step">
+                <div class="badge-icon">🌱</div>
+                <div class="badge-name">First Step</div>
+                <div class="badge-desc">Complete your first quest.</div>
+              </div>
+
+              <!-- Badge 2 -->
+              <div class="badge-item" id="badge-focus-apprentice">
+                <div class="badge-icon">⏳</div>
+                <div class="badge-name">Focus Apprentice</div>
+                <div class="badge-desc">Finish 1 focus study session.</div>
+              </div>
+
+              <!-- Badge 3 -->
+              <div class="badge-item" id="badge-streak-warrior">
+                <div class="badge-icon">🔥</div>
+                <div class="badge-name">Consistency Queen</div>
+                <div class="badge-desc">Hold a 3-day check-in streak.</div>
+              </div>
+
+              <!-- Badge 4 -->
+              <div class="badge-item" id="badge-planner-princess">
+                <div class="badge-icon">🎀</div>
+                <div class="badge-name">Planner Princess</div>
+                <div class="badge-desc">Book 3 plans in the calendar.</div>
+              </div>
+
+              <!-- Badge 5 -->
+              <div class="badge-item" id="badge-quest-master">
+                <div class="badge-icon">👑</div>
+                <div class="badge-name">Quest Master</div>
+                <div class="badge-desc">Complete 5 tasks in a single day.</div>
+              </div>
+
+              <!-- Badge 6 -->
+              <div class="badge-item" id="badge-super-focused">
+                <div class="badge-icon">🧘</div>
+                <div class="badge-name">Zen Master</div>
+                <div class="badge-desc">Finish 4 study sessions in one day.</div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Floating music player in bottom right corner -->
+    <div class="floating-music-player" id="floating-music-player">
+      <div class="player-bubble" id="music-player-bubble" title="Relaxing Study Music">
+        🎵
+      </div>
+      <div class="player-expanded-panel">
+        <div class="player-header">
+          <span class="player-title">Pawsitivee Study Audio <span id="music-indicator" class="music-playing-indicator hidden">⚡</span></span>
+          <button id="music-panel-close" class="todo-btn" style="padding:0; font-size: 0.85rem;">✕</button>
+        </div>
+        <div class="player-controls">
+          <button id="btn-audio-prev" class="music-control-btn">⏮</button>
+          <button id="btn-audio-play-pause" class="music-control-btn">▶ Play</button>
+          <button id="btn-audio-next" class="music-control-btn">⏭</button>
+        </div>
+        
+        <div style="font-size: 0.75rem; text-align: center; color: var(--text-muted);" id="current-track-name">
+          Synthesizing Relaxing Pads...
+        </div>
+
+        <div class="volume-row">
+          <span>🔊</span>
+          <input type="range" id="audio-volume" class="volume-slider" min="0" max="100" value="50">
+        </div>
+
+        <div class="ambient-mixes">
+          <div style="font-size: 0.72rem; font-weight: bold; margin-bottom: 4px; color: var(--text-main);">Procedural Focus Sounds</div>
+          <div class="mix-row">
+            <span>🌧️ Muffled Rain</span>
+            <button class="mix-toggle" id="toggle-ambient-rain">OFF</button>
+          </div>
+          <div class="mix-row">
+            <span>✨ Twinkling Bells</span>
+            <button class="mix-toggle" id="toggle-ambient-bells">OFF</button>
+          </div>
+          <div class="mix-row">
+            <span>🌌 Deep Cosme Beat (Beta)</span>
+            <button class="mix-toggle" id="toggle-ambient-space">OFF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+      <p class="footer-greeting">Keep growing, keep shining 🌸</p>
+      <p class="footer-copyright">&copy; 2026. Made with love for a magical study journey.</p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
